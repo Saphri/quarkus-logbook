@@ -14,6 +14,14 @@ This is a Maven project targeting Java 17 (Quarkiverse parent, Quarkus 3.x). Use
 
 The `integration-tests` module sets `skipITs=true` by default; Failsafe ITs only run when the `native-image` profile is active (`-Dnative`) or you pass `-DskipITs=false`. `LogbookResourceTest` runs with `@QuarkusTest`; `LogbookResourceIT` extends it and runs against the built application with `@QuarkusIntegrationTest`. There is no separate repository lint command; the CI workflow is `.github/workflows/build.yml`, which also runs a GraalVM native build (`./mvnw -B install -Dnative -Dquarkus.native.container-build -Dnative.surefire.skip`) — changes that break native image (reflection, resource loading) fail in CI even when JVM tests pass.
 
+## Code formatting
+
+Spotless enforces the Eclipse formatter profile in `ide/eclipse-format.xml` (Quarkus style) with Quarkus import ordering. `quarkiverse-parent`'s own `formatter-maven-plugin` and `impsort-maven-plugin` are disabled via `<format.skip>true</format.skip>` so Spotless is the single formatter.
+
+- By default, the build auto-formats Java sources at `process-sources`; use `./mvnw -Dno-format ...` to validate instead of rewriting files (CI does this).
+- `./mvnw spotless:apply` formats all modules explicitly; `./mvnw spotless:check` only verifies.
+- Each clone needs the pre-push hook installed once: `./mvnw spotless:install-git-pre-push-hook`. On push it runs `spotless:check`, auto-applies fixes if needed, and aborts the push so you can commit the formatted files.
+
 ## Architecture
 
 The root POM builds the Quarkus extension from two core modules: `runtime` holds the runtime configuration and CDI providers, and `deployment` provides Quarkus build steps; `integration-tests` exercises a real Quarkus app.
