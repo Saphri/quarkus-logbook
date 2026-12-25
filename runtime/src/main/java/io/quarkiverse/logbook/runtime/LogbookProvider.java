@@ -7,7 +7,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.function.Predicate;
 
+import jakarta.annotation.Priority;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Reserve;
 
 import org.zalando.logbook.BodyFilter;
 import org.zalando.logbook.CorrelationId;
@@ -30,7 +32,6 @@ import org.zalando.logbook.core.DefaultSink;
 import io.quarkiverse.logbook.runtime.configuration.LogbookConfiguration.WriteConfiguration;
 import io.quarkiverse.logbook.runtime.spi.QuarkusHttpLogWriter;
 import io.quarkus.arc.All;
-import io.quarkus.arc.DefaultBean;
 
 /**
  * LogbookProvider is a CDI provider that provides Logbook components as beans.
@@ -60,7 +61,8 @@ public class LogbookProvider {
      * @return a configured {@link Logbook} instance.
      */
     @ApplicationScoped
-    @DefaultBean
+    @Reserve
+    @Priority(0)
     public Logbook logbook(
             final WriteConfiguration writeConfiguration,
             final Predicate<HttpRequest> condition,
@@ -118,7 +120,8 @@ public class LogbookProvider {
      * @return a new {@link DefaultCorrelationId} instance.
      */
     @ApplicationScoped
-    @DefaultBean
+    @Reserve
+    @Priority(0)
     public CorrelationId correlationId() {
         return new DefaultCorrelationId();
     }
@@ -130,7 +133,8 @@ public class LogbookProvider {
      * @return a new {@link QuarkusHttpLogWriter} instance.
      */
     @ApplicationScoped
-    @DefaultBean
+    @Reserve
+    @Priority(0)
     public HttpLogWriter writer() {
         return new QuarkusHttpLogWriter();
     }
@@ -146,7 +150,8 @@ public class LogbookProvider {
      * @return a configured {@link Sink} instance.
      */
     @ApplicationScoped
-    @DefaultBean
+    @Reserve
+    @Priority(0)
     public Sink sink(final WriteConfiguration writeConfiguration, final HttpLogFormatter httpLogFormatter,
             final HttpLogWriter httpLogWriter) {
         final var sink = new DefaultSink(

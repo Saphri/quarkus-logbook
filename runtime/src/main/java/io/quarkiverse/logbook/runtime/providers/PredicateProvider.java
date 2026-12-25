@@ -3,14 +3,15 @@ package io.quarkiverse.logbook.runtime.providers;
 import java.util.List;
 import java.util.function.Predicate;
 
+import jakarta.annotation.Priority;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Reserve;
 
 import org.zalando.logbook.HttpRequest;
 import org.zalando.logbook.core.Conditions;
 
 import io.quarkiverse.logbook.runtime.configuration.LogbookConfiguration.LogbookPredicate;
 import io.quarkiverse.logbook.runtime.configuration.LogbookConfiguration.PredicateConfiguration;
-import io.quarkus.arc.DefaultBean;
 
 /**
  * PredicateProvider is a CDI provider that provides a {@link Predicate<HttpRequest>} bean.
@@ -30,7 +31,8 @@ public class PredicateProvider {
      * @return a configured {@link Predicate<HttpRequest>} instance.
      */
     @ApplicationScoped
-    @DefaultBean
+    @Reserve
+    @Priority(0)
     public Predicate<HttpRequest> condition(final PredicateConfiguration predicateConfiguration) {
         return mergeWithExcludes(mergeWithIncludes($ -> true, predicateConfiguration), predicateConfiguration);
     }

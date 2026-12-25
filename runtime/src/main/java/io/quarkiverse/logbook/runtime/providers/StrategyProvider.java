@@ -1,6 +1,8 @@
 package io.quarkiverse.logbook.runtime.providers;
 
+import jakarta.annotation.Priority;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Reserve;
 
 import org.zalando.logbook.Strategy;
 import org.zalando.logbook.core.BodyOnlyIfStatusAtLeastStrategy;
@@ -9,7 +11,6 @@ import org.zalando.logbook.core.StatusAtLeastStrategy;
 import org.zalando.logbook.core.WithoutBodyStrategy;
 
 import io.quarkiverse.logbook.runtime.configuration.LogbookConfiguration.StrategyConfiguration;
-import io.quarkus.arc.DefaultBean;
 
 /**
  * StrategyProvider is a CDI provider that provides a {@link Strategy} bean.
@@ -27,7 +28,8 @@ public class StrategyProvider {
      * @throws IllegalArgumentException if the configured strategy is unknown.
      */
     @ApplicationScoped
-    @DefaultBean
+    @Reserve
+    @Priority(0)
     public Strategy strategy(final StrategyConfiguration strategyConfiguration) {
         switch (strategyConfiguration.strategy()) {
             case "default":

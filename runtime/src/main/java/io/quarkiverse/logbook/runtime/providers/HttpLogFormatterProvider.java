@@ -1,6 +1,8 @@
 package io.quarkiverse.logbook.runtime.providers;
 
+import jakarta.annotation.Priority;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Reserve;
 
 import org.zalando.logbook.HttpLogFormatter;
 import org.zalando.logbook.core.CurlHttpLogFormatter;
@@ -9,7 +11,6 @@ import org.zalando.logbook.core.SplunkHttpLogFormatter;
 import org.zalando.logbook.json.JsonHttpLogFormatter;
 
 import io.quarkiverse.logbook.runtime.configuration.LogbookConfiguration.FormatConfiguration;
-import io.quarkus.arc.DefaultBean;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -29,7 +30,8 @@ public class HttpLogFormatterProvider {
      * @throws IllegalArgumentException if the configured style is unknown.
      */
     @ApplicationScoped
-    @DefaultBean
+    @Reserve
+    @Priority(0)
     public HttpLogFormatter format(final FormatConfiguration formatConfiguration, final JsonMapper jsonMapper) {
         switch (formatConfiguration.style()) {
             case "json":
