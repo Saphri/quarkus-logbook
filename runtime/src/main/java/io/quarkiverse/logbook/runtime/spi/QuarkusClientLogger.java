@@ -21,6 +21,7 @@ import io.vertx.core.http.HttpClientResponse;
 @ApplicationScoped
 public class QuarkusClientLogger implements ClientLogger {
 
+    // Context.get/put remains available in Vert.x 5, while its local-data API now requires ContextLocal keys.
     private static final String LOGBOOK_STAGE = "responseProcessingStage";
 
     private final Logger log = Logger.getLogger(Logbook.class);
@@ -66,7 +67,7 @@ public class QuarkusClientLogger implements ClientLogger {
             public void handle(Buffer body) {
                 try {
                     final var httpResponse = RemoteResponse.create(response, body);
-                    final var stage = (ResponseProcessingStage) context.getLocal(LOGBOOK_STAGE);
+                    final var stage = (ResponseProcessingStage) context.get(LOGBOOK_STAGE);
                     stage.process(httpResponse).write();
                 } catch (Exception e) {
                     // we can't do much here, logbook already tried its best
@@ -96,7 +97,7 @@ public class QuarkusClientLogger implements ClientLogger {
         try {
             final var httpRequest = LocalRequest.create(request, body);
             final var processingStage = logbook.process(httpRequest).write();
-            context.putLocal(LOGBOOK_STAGE, processingStage);
+            context.put(LOGBOOK_STAGE, processingStage);
         } catch (Exception e) {
             // If we can't log the request, we can't log the response either
             log.warnf(e, "Failed to log request for %s", request.absoluteURI());
