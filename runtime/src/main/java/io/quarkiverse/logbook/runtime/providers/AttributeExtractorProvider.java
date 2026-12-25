@@ -2,7 +2,9 @@ package io.quarkiverse.logbook.runtime.providers;
 
 import java.util.List;
 
+import jakarta.annotation.Priority;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Reserve;
 
 import org.zalando.logbook.attributes.AttributeExtractor;
 import org.zalando.logbook.attributes.NoOpAttributeExtractor;
@@ -12,7 +14,6 @@ import org.zalando.logbook.core.attributes.JwtFirstMatchingClaimExtractor;
 
 import io.quarkiverse.logbook.runtime.configuration.LogbookConfiguration;
 import io.quarkiverse.logbook.runtime.configuration.LogbookConfiguration.AttributeExtractorConfiguration;
-import io.quarkus.arc.DefaultBean;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -34,7 +35,8 @@ public class AttributeExtractorProvider {
      * @return a configured {@link AttributeExtractor} instance.
      */
     @ApplicationScoped
-    @DefaultBean
+    @Reserve
+    @Priority(0)
     public AttributeExtractor attributeExtractor(final LogbookConfiguration logbookConfiguration,
             final JsonMapper jsonMapper) {
         final var attributeExtractors = logbookConfiguration.attributeExtractors().orElseGet(List::of);

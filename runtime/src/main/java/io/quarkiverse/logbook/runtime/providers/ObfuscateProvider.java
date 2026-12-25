@@ -8,7 +8,9 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 
+import jakarta.annotation.Priority;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Reserve;
 
 import org.zalando.logbook.BodyFilter;
 import org.zalando.logbook.HeaderFilter;
@@ -21,7 +23,6 @@ import org.zalando.logbook.core.QueryFilters;
 import org.zalando.logbook.json.JacksonJsonFieldBodyFilter;
 
 import io.quarkiverse.logbook.runtime.configuration.LogbookConfiguration.ObfuscateConfiguration;
-import io.quarkus.arc.DefaultBean;
 
 /**
  * ObfuscateProvider is a CDI provider that provides beans for obfuscating sensitive data.
@@ -40,7 +41,8 @@ public class ObfuscateProvider {
      * @return a configured {@link HeaderFilter} instance.
      */
     @ApplicationScoped
-    @DefaultBean
+    @Reserve
+    @Priority(0)
     public HeaderFilter headerFilter(final ObfuscateConfiguration obfuscateConfiguration) {
         final var headers = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         headers.addAll(obfuscateConfiguration.headers().orElseGet(List::of));
@@ -57,7 +59,8 @@ public class ObfuscateProvider {
      * @return a configured {@link QueryFilter} instance.
      */
     @ApplicationScoped
-    @DefaultBean
+    @Reserve
+    @Priority(0)
     public QueryFilter queryFilter(final ObfuscateConfiguration obfuscateConfiguration) {
         final var parameters = obfuscateConfiguration.parameters().orElseGet(List::of);
 
@@ -73,7 +76,8 @@ public class ObfuscateProvider {
      * @return a configured {@link PathFilter} instance.
      */
     @ApplicationScoped
-    @DefaultBean
+    @Reserve
+    @Priority(0)
     public PathFilter pathFilter(final ObfuscateConfiguration obfuscateConfiguration) {
         final var paths = obfuscateConfiguration.paths().orElseGet(List::of);
         return paths.isEmpty() ? PathFilter.none()
@@ -91,7 +95,8 @@ public class ObfuscateProvider {
      * @return a configured {@link BodyFilter} instance.
      */
     @ApplicationScoped
-    @DefaultBean
+    @Reserve
+    @Priority(0)
     public BodyFilter bodyFilter(final ObfuscateConfiguration obfuscateConfiguration) {
         final var fields = obfuscateConfiguration.jsonBodyFields().orElseGet(Set::of);
         final var jsonBodyFilter = fields.isEmpty() ? BodyFilter.none()
