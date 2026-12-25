@@ -124,6 +124,8 @@ public class LogbookResourceTest {
         assertTrue(compactLogs.contains("\"origin\":\"remote\"") && compactLogs.contains("\"type\":\"request\"")
                 && compactLogs.contains("\"secret\":\"XXX\""), "The JSON request body should be formatted and redacted");
         assertFalse(logs.contains(SECRET), "The unredacted JSON secret should not appear in Logbook entries");
+        assertTrue(logs.contains("\n  \"origin\""),
+                "The application JSON mapper customizer should format native Logbook entries");
         assertLogbookEntriesAreTrace(logs);
     }
 

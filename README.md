@@ -51,6 +51,8 @@ quarkus.log.file.level=TRACE
 
 See [ADR 0002](docs/adr/0002-trace-writer-and-app-owned-minimum-level.md) for why the extension cannot set these itself.
 
+Native-image applications need no additional reflection configuration for Logbook's JSON body formatter; the extension registers its body wrapper for Jackson serialization. The built application must still configure its Logbook category and handlers to accept `TRACE` as shown above.
+
 ### Example Configuration
 
 Here's an example of how you might configure Logbook in your `application.properties`:

@@ -16,6 +16,7 @@ import io.quarkus.deployment.builditem.AdditionalIndexedClassesBuildItem;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
 import io.quarkus.deployment.builditem.LogCategoryBuildItem;
 import io.quarkus.deployment.builditem.RunTimeConfigurationDefaultBuildItem;
+import io.quarkus.deployment.builditem.nativeimage.ReflectiveClassBuildItem;
 
 /**
  * LogbookExtensionProcessor is a Quarkus build-time extension that configures and registers Logbook components.
@@ -37,6 +38,19 @@ class LogbookExtensionProcessor {
     @BuildStep
     FeatureBuildItem feature() {
         return new FeatureBuildItem(FEATURE);
+    }
+
+    /**
+     * Registers Logbook's JSON body accessor methods for Jackson serialization in native executables.
+     *
+     * @return reflection metadata for Logbook's JSON body wrapper.
+     */
+    @BuildStep
+    ReflectiveClassBuildItem logbookJsonBodyReflection() {
+        return ReflectiveClassBuildItem.builder("org.zalando.logbook.json.JsonHttpLogFormatter$JsonBody")
+                .methods()
+                .reason("Logbook's JSON formatter serializes request and response bodies through Jackson")
+                .build();
     }
 
     /**
