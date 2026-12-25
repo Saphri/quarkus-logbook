@@ -12,6 +12,7 @@ import io.vertx.core.Vertx;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.http.HttpClientRequest;
 import io.vertx.core.http.HttpClientResponse;
+import io.vertx.core.internal.ContextInternal;
 
 /**
  * An implementation of {@link ClientLogger} that integrates Logbook with the Quarkus REST client.
@@ -55,7 +56,7 @@ public class QuarkusClientLogger implements ClientLogger {
      */
     @Override
     public void logResponse(HttpClientResponse response, boolean redirect) {
-        final var context = Vertx.currentContext();
+        final var context = (ContextInternal) Vertx.currentContext();
         if (context == null) {
             // should never happen in practice
             log.warn("No Vert.x context found, cannot log response");
@@ -87,7 +88,7 @@ public class QuarkusClientLogger implements ClientLogger {
      */
     @Override
     public void logRequest(HttpClientRequest request, Buffer body, boolean omitBody) {
-        final var context = Vertx.currentContext();
+        final var context = (ContextInternal) Vertx.currentContext();
         if (context == null) {
             // should never happen in practice
             log.warn("No Vert.x context found, cannot log request");
