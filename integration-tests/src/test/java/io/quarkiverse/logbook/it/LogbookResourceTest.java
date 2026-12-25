@@ -2,12 +2,21 @@ package io.quarkiverse.logbook.it;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.is;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Arrays;
 import java.util.Map;
+import java.util.logging.LogRecord;
+import java.util.stream.Collectors;
 
 import jakarta.ws.rs.core.MediaType;
 
+import org.jboss.logmanager.Level;
+import org.jboss.logmanager.Logger;
+import org.jboss.logmanager.handlers.QueueHandler;
 import org.junit.jupiter.api.Test;
+import org.zalando.logbook.Logbook;
 
 import io.quarkus.test.junit.QuarkusTest;
 
@@ -54,6 +63,37 @@ public class LogbookResourceTest {
                 .then()
                 .statusCode(200)
                 .body(is("Client answered: Hello logbook"));
+    }
+
+    @Test
+    void testRestClientExchangeIsLoggedByLogbook() {
+        final var logger = Logger.getLogger(Logbook.class.getName());
+        final var handler = new QueueHandler(20);
+        handler.setLevel(Level.TRACE);
+        logger.addHandler(handler);
+        try {
+            given()
+                    .accept(MediaType.TEXT_PLAIN)
+                    .when()
+                    .get("/logbook/client")
+                    .then()
+                    .statusCode(200)
+                    .body(is("Client answered: Hello logbook"));
+
+            final var records = handler.getQueue();
+            final var messages = Arrays.stream(records)
+                    .map(LogRecord::getMessage)
+                    .collect(Collectors.joining("\n"));
+            assertTrue(messages.contains("origin=local type=request") && messages.contains("secret=XXX"),
+                    "The outbound REST request should be logged and obfuscated");
+            assertTrue(messages.contains("origin=remote type=response") && messages.contains("Hello logbook"),
+                    "The outbound REST response should be logged");
+            assertFalse(messages.contains(SECRET), "The unredacted secret should not appear in Logbook entries");
+            assertFalse(Arrays.stream(records).anyMatch(record -> record.getLevel() != Level.TRACE),
+                    "Logbook exchanges should be written at TRACE");
+        } finally {
+            logger.removeHandler(handler);
+        }
     }
 
     @Test

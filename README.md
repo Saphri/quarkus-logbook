@@ -75,13 +75,12 @@ quarkus.logbook.strategy.minimum-status=400
 
 ## Quarkus 3.40 maintenance line
 
-The Quarkus 3.40.x maintenance line supports Java 17 and is built independently of the primary Quarkus 4 line. Check out the `maintenance/quarkus-3.40` branch and activate the `quarkus-3.40-maintenance` Maven profile for a full JVM build and test run:
+The `3.40.x` branch is the independent Quarkus 3.40 maintenance line and supports Java 17. Check out that branch to build or backport a fix; its Maven configuration targets Quarkus 3.40 directly, without a profile shared with the Quarkus 4 primary line. GitHub Actions runs the full JVM and native build on the branch with Java 17. Only applicable bug and security fixes are backported; new features target the primary line.
 
 ```shell
-./mvnw -Pquarkus-3.40-maintenance -B clean install -Dno-format
+git switch 3.40.x
+./mvnw -B clean install -Dno-format
 ```
-
-The profile pins the Quarkus platform and Maven compiler release to the Quarkus 3.40.x / Java 17 baseline. Do not rely on primary-line defaults when building or backporting a fix for this maintenance line; only applicable bug and security fixes are backported.
 
 ## Documentation
 
