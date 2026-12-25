@@ -1,7 +1,6 @@
 package io.quarkiverse.logbook.it;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Map;
@@ -26,13 +25,15 @@ class ApplicationJsonMapperTest {
     HttpLogFormatter httpLogFormatter;
 
     @Test
-    void applicationMapperReplacesTheFrameworkDefaultAndIsUsedForJsonFormatting() throws Exception {
+    void applicationMapperReplacesTheFrameworkDefaultAndStillAppliesCustomizers() throws Exception {
         final Map<String, Object> content = Map.of("message", "application mapper");
 
-        assertEquals("{\"message\":\"application mapper\"}", jsonMapper.writeValueAsString(content));
+        assertTrue(jsonMapper.writeValueAsString(content).contains("\n"));
+        assertEquals("factory customization",
+                jsonMapper.readValue("{'message':'factory customization'}", Map.class).get("message"));
         final var formatted = httpLogFormatter.format(JsonMapperTestSupport.precorrelation(),
                 JsonMapperTestSupport.jsonRequest());
-        assertFalse(formatted.contains("\n"));
+        assertTrue(formatted.contains("\n"));
         assertTrue(formatted.contains("formatted"));
     }
 }

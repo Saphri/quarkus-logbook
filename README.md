@@ -84,7 +84,7 @@ The extension has two supported source branches:
 | `main` | Quarkus 4.0.2.1, the current released primary target | 21+ | Active development: new features and applicable bug and security fixes. |
 | `3.40.x` | Quarkus 3.40 | 17+ | Separate maintenance line through the planned March 31, 2027 window; applicable bug and security fixes may be backported, but new features target the primary line. |
 
-These branches describe source compatibility, not an extension-artifact version mapping. For a published artifact, use its published compatibility information; do not infer an extension version from a Quarkus version. To build from source, use the branch for the Quarkus line you need.
+These branches describe source compatibility, not an extension-artifact version mapping. For a published artifact, check the published versions and POM metadata for [`io.quarkiverse.logbook:quarkus-logbook` on Maven Central](https://central.sonatype.com/artifact/io.quarkiverse.logbook/quarkus-logbook) to verify its declared dependencies; do not infer an extension version from a Quarkus version. To build from source, use the branch for the Quarkus line you need.
 
 A future transition of the primary line to Quarkus 4.2 as an LTS target is proposed, subject to that release's availability and a re-check of the schedule. It is not the current target or a compatibility promise. Until that transition is approved and made, the primary line remains on released Quarkus 4.0.2.1.
 

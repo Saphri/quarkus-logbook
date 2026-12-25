@@ -5,14 +5,12 @@ import jakarta.enterprise.context.ApplicationScoped;
 import org.jboss.logging.Logger;
 import org.jboss.resteasy.reactive.client.api.ClientLogger;
 import org.zalando.logbook.Logbook;
-import org.zalando.logbook.Logbook.ResponseProcessingStage;
 
 import io.vertx.core.Handler;
 import io.vertx.core.Vertx;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.http.HttpClientRequest;
 import io.vertx.core.http.HttpClientResponse;
-import io.vertx.core.internal.ContextInternal;
 
 /**
  * An implementation of {@link ClientLogger} that integrates Logbook with the Quarkus REST client.
@@ -21,9 +19,6 @@ import io.vertx.core.internal.ContextInternal;
  */
 @ApplicationScoped
 public class QuarkusClientLogger implements ClientLogger {
-
-    // Context.get/put remains available in Vert.x 5, while its local-data API now requires ContextLocal keys.
-    private static final String LOGBOOK_STAGE = "responseProcessingStage";
 
     private final Logger log = Logger.getLogger(Logbook.class);
 
@@ -57,7 +52,7 @@ public class QuarkusClientLogger implements ClientLogger {
      */
     @Override
     public void logResponse(HttpClientResponse response, boolean redirect) {
-        final var context = (ContextInternal) Vertx.currentContext();
+        final var context = Vertx.currentContext();
         if (context == null) {
             // should never happen in practice
             log.warn("No Vert.x context found, cannot log response");
@@ -68,7 +63,7 @@ public class QuarkusClientLogger implements ClientLogger {
             public void handle(Buffer body) {
                 try {
                     final var httpResponse = RemoteResponse.create(response, body);
-                    final var stage = (ResponseProcessingStage) context.get(LOGBOOK_STAGE);
+                    final var stage = LogbookVertxServiceProvider.LOGBOOK_STAGE.get(context);
                     stage.process(httpResponse).write();
                 } catch (Exception e) {
                     // we can't do much here, logbook already tried its best
@@ -89,7 +84,7 @@ public class QuarkusClientLogger implements ClientLogger {
      */
     @Override
     public void logRequest(HttpClientRequest request, Buffer body, boolean omitBody) {
-        final var context = (ContextInternal) Vertx.currentContext();
+        final var context = Vertx.currentContext();
         if (context == null) {
             // should never happen in practice
             log.warn("No Vert.x context found, cannot log request");
@@ -98,7 +93,7 @@ public class QuarkusClientLogger implements ClientLogger {
         try {
             final var httpRequest = LocalRequest.create(request, body);
             final var processingStage = logbook.process(httpRequest).write();
-            context.put(LOGBOOK_STAGE, processingStage);
+            LogbookVertxServiceProvider.LOGBOOK_STAGE.put(context, processingStage);
         } catch (Exception e) {
             // If we can't log the request, we can't log the response either
             log.warnf(e, "Failed to log request for %s", request.absoluteURI());

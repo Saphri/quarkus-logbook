@@ -2,10 +2,12 @@ package io.quarkiverse.logbook.it;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.is;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import jakarta.ws.rs.core.MediaType;
 
@@ -86,6 +88,9 @@ public class LogbookResourceTest {
                 && compactLogs.contains("secret=XXX"), "The outbound REST request should be logged as JSON and obfuscated");
         assertTrue(compactLogs.contains("\"origin\":\"remote\"") && compactLogs.contains("\"type\":\"response\"")
                 && logs.contains("Hello logbook"), "The outbound REST response should be logged as JSON");
+        assertEquals(correlationId(compactLogs, "local", "request"),
+                correlationId(compactLogs, "remote", "response"),
+                "The outbound REST request and response should share a correlation ID");
         assertFalse(logs.contains(SECRET), "The unredacted secret should not appear in Logbook entries");
         assertLogbookEntriesAreTrace(logs);
     }
@@ -100,6 +105,13 @@ public class LogbookResourceTest {
 
     private String compactJson(String logs) {
         return logs.replaceAll("\\s+", "");
+    }
+
+    private String correlationId(String logs, String origin, String type) {
+        final var matcher = Pattern.compile("\"origin\":\"" + origin + "\",\"type\":\"" + type
+                + "\",\"correlation\":\"([^\"]+)\"").matcher(logs);
+        assertTrue(matcher.find(), "A " + origin + " " + type + " entry should have a correlation ID");
+        return matcher.group(1);
     }
 
     private void assertLogbookEntriesAreTrace(String logs) {
