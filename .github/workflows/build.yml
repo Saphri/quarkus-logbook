@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "main"
+      - "3.40.x"
     paths-ignore:
       - '.gitignore'
       - 'CODEOWNERS'
@@ -14,6 +15,9 @@ on:
       - '.all-contributorsrc'
       - '.github/project.yml'
   pull_request:
+    branches:
+      - "main"
+      - "3.40.x"
     paths-ignore:
       - '.gitignore'
       - 'CODEOWNERS'
@@ -46,11 +50,11 @@ jobs:
         if: startsWith(matrix.os, 'windows')
 
       - uses: actions/checkout@v7
-      - name: Set up JDK 21
+      - name: Set up JDK for the target Quarkus line
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 21
+          java-version: ${{ (github.base_ref == '3.40.x' || github.ref_name == '3.40.x') && '17' || '21' }}
           cache: 'maven'
 
       - name: Build with Maven

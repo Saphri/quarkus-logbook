@@ -116,13 +116,6 @@
 
     <profiles>
         <profile>
-            <id>quarkus-3.40-maintenance</id>
-            <properties>
-                <maven.compiler.release>17</maven.compiler.release>
-                <quarkus.version>3.40.2.1</quarkus.version>
-            </properties>
-        </profile>
-        <profile>
             <id>spotless-format</id>
             <activation>
                 <property>
