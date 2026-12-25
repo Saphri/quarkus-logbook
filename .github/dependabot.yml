@@ -12,7 +12,7 @@ updates:
       interval: "daily"
     assignees:
       - "Saphri"
-    # Stay on Quarkus 3.x until the extension is explicitly migrated to Quarkus 4.
+    # Allow Quarkus 4 minor and patch updates; review major updates manually.
     ignore:
       - dependency-name: "io.quarkus:*"
         update-types: ["version-update:semver-major"]
