@@ -12,6 +12,62 @@ This extension provides:
 -   **Flexible Configuration**: A rich set of configuration options to customize logging behavior, including formatting, obfuscation, and filtering.
 -   **CDI Integration**: Seamless integration with Quarkus's CDI container, allowing for easy customization and extension.
 
+## Releases
+
+Releases are published to [GitHub Packages](https://github.com/Saphri/quarkus-logbook/packages) and [GitHub Releases](https://github.com/Saphri/quarkus-logbook/releases). GitHub Packages requires authentication even for public packages.
+
+| Release line | Branch | Version | Quarkus | Java |
+|---|---|---|---|---|
+| 2.x | `main` | `2.x.y` (first release `2.0.0`) | 4.0.2.1 | 21 or newer |
+| 1.0.x | `3.40.x` | `1.0.z` (first release `1.0.0`) | 3.40.x | 17 or newer |
+
+### Consuming from GitHub Packages
+
+Add the repository to the consuming project's `pom.xml`:
+
+```xml
+<repositories>
+  <repository>
+    <id>github</id>
+    <url>https://maven.pkg.github.com/Saphri/quarkus-logbook</url>
+  </repository>
+</repositories>
+
+<dependency>
+  <groupId>io.quarkiverse.logbook</groupId>
+  <artifactId>quarkus-logbook</artifactId>
+  <version>2.0.0</version>
+</dependency>
+```
+
+Authenticate in `~/.m2/settings.xml` with a GitHub token that has the `read:packages` scope:
+
+```xml
+<settings>
+  <servers>
+    <server>
+      <id>github</id>
+      <username>YOUR_GITHUB_USERNAME</username>
+      <password>${env.GITHUB_PACKAGES_TOKEN}</password>
+      <repositoryOrigins>
+        <repositoryOrigin>https://maven.pkg.github.com</repositoryOrigin>
+      </repositoryOrigins>
+    </server>
+  </servers>
+</settings>
+```
+
+### Publishing a release
+
+Release from `main` or `3.40.x` with the `Release` workflow, either from Actions or the GitHub CLI:
+
+```shell
+gh workflow run release.yml --ref main -f version=2.0.0 -f dry_run=true
+gh workflow run release.yml --ref 3.40.x -f version=1.0.0 -f dry_run=true
+```
+
+`dry_run` defaults to `true`. A dry run validates the version, waits for the latest `Build` run for the branch commit to succeed, builds and tests the versioned source, and publishes nothing. Set `dry_run=false` to publish the parent and extension modules to GitHub Packages, push the `vX.Y.Z` tag, and create the GitHub Release. Release commits exist only on the tag; `main` and `3.40.x` stay at `999-SNAPSHOT`.
+
 ## Getting Started
 
 To use this extension, add the following dependency to your `pom.xml`:
@@ -84,7 +140,7 @@ The extension has two supported source branches:
 | `main` | Quarkus 4.0.2.1, the current released primary target | 21+ | Active development: new features and applicable bug and security fixes. |
 | `3.40.x` | Quarkus 3.40 | 17+ | Separate maintenance line through the planned March 31, 2027 window; applicable bug and security fixes may be backported, but new features target the primary line. |
 
-These branches describe source compatibility, not an extension-artifact version mapping. For a published artifact, check the published versions and POM metadata for [`io.quarkiverse.logbook:quarkus-logbook` on Maven Central](https://central.sonatype.com/artifact/io.quarkiverse.logbook/quarkus-logbook) to verify its declared dependencies; do not infer an extension version from a Quarkus version. To build from source, use the branch for the Quarkus line you need.
+See [Releases](#releases) for the artifact lines published from each branch. For a published artifact, check the published versions and POM metadata for [`io.quarkiverse.logbook:quarkus-logbook` on GitHub Packages](https://github.com/Saphri/quarkus-logbook/packages) to verify its declared dependencies. To build from source, use the branch for the Quarkus line you need.
 
 A future transition of the primary line to Quarkus 4.2 as an LTS target is proposed, subject to that release's availability and a re-check of the schedule. It is not the current target or a compatibility promise. Until that transition is approved and made, the primary line remains on released Quarkus 4.0.2.1.
 
